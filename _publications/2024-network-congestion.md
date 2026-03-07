@@ -7,7 +7,7 @@ excerpt: '本文提出了一种基于深度时空学习的端到端网络拥塞�
 date: 2024-01-01
 venue: 'Computer Communications (Under Revision)'
 slideurl: ''
-paperurl: ''
+paperurl: 'https://arxiv.org/abs/2412.10762'
 citation: 'Chengze Du, Zhiwei Yu, Xiangyu Wang. (2024). "Identification of Path Congestion Status from End-to-End Measurements Using Deep Spatial-Temporal Learning." <i>Computer Communications</i>. Under Revision.'
 ---
 
