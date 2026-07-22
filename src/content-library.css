@@ -1,0 +1,22 @@
+.published-shelf > header > div { min-width: 0; }
+.published-no { min-width: 58px; font-size: 13px; letter-spacing: .18em; }
+.content-details { max-width: 820px; margin-top: 22px; border-top: 1px solid var(--line); }
+.content-details summary { width: max-content; padding: 13px 0; color: var(--red); font-size: 11px; letter-spacing: .14em; cursor: pointer; }
+.content-details summary::marker { color: var(--red); }
+.content-details .published-body { padding: 8px 0 18px; }
+.content-details .published-body p,
+.content-details .published-body li { color: var(--muted); font: 15px/1.95 var(--serif); }
+.content-details .published-body h1,
+.content-details .published-body h2,
+.content-details .published-body h3 { margin: 32px 0 12px; font: 500 23px/1.45 var(--serif); }
+.content-details .published-body a { color: var(--red); border-bottom: 1px solid currentColor; }
+.content-progress { position: relative; max-width: 420px; height: 28px; margin: 18px 0; background: var(--deep); overflow: hidden; }
+.content-progress i { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--red) 70%, transparent); }
+.content-progress span { position: absolute; inset: 0 10px 0 auto; display: grid; place-items: center; color: var(--ink); font: 10px var(--sans); }
+.published-photos figcaption strong { display: block; margin-top: 7px; font: 500 16px var(--serif); }
+
+@media (max-width: 768px) {
+  .published-no { margin-bottom: 10px; }
+  .content-details .published-body p,
+  .content-details .published-body li { font-size: 14px; }
+}
