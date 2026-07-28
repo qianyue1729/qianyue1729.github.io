@@ -2,7 +2,7 @@
 
 import { type AnchorHTMLAttributes, useEffect, useMemo, useState } from "react";
 import { contentItems, type ContentItem, type ContentKind } from "./generated-content";
-import { ContentDetail, PublishedShelf, TopicDetail, TopicIndex, contentHref, dateLabel, topicGroups } from "./PublishedShelf";
+import { ContentDetail, PublishedShelf, TopicDetail, TopicIndex, contentHref, contentKey, dateLabel, topicGroups } from "./PublishedShelf";
 
 function Link({ href, ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) {
   return <a href={href} {...props} />;
@@ -11,7 +11,7 @@ function Link({ href, ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) {
 export const validSections = ["poems", "essays", "photography", "movement", "research", "topics"];
 type Section = "home" | "poems" | "essays" | "photography" | "movement" | "research" | "topics";
 
-const nav = [
+const baseNav = [
   ["home", "/", "花园"],
   ["poems", "/poems/", "诗"],
   ["essays", "/essays/", "随笔"],
@@ -20,6 +20,12 @@ const nav = [
   ["research", "/research/", "研究"],
   ["topics", "/topics/", "小径"],
 ] as const;
+
+const nav = baseNav.filter(([key]) => {
+  if (key === "movement") return contentItems.some((item) => item.kind === "movement");
+  if (key === "research") return contentItems.some((item) => item.kind === "research");
+  return true;
+});
 
 const introCopy: Record<Exclude<Section, "home" | "topics">, { no: string; en: string; title: string; note: string }> = {
   poems: { no: "壹", en: "POETRY · 私人诗集", title: "在语言安静下来的地方", note: "诗不是答案。它只是让一件事物，在被解释之前多停留一会儿。" },
@@ -32,6 +38,26 @@ const introCopy: Record<Exclude<Section, "home" | "topics">, { no: string; en: s
 function latest(kind: ContentKind) {
   return contentItems.find((item) => item.kind === kind);
 }
+
+function firstContentLine(item: ContentItem) {
+  return (item.excerpt || item.body)
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .find(Boolean) || item.title;
+}
+
+const homeSelection = (() => {
+  const poem = latest("poem");
+  const essay = latest("essay");
+  const photo = latest("photography");
+  const activeLog = latest("research") || latest("movement");
+  const used = new Set([poem, essay, photo, activeLog].filter(Boolean).map((item) => contentKey(item!)));
+  const reflection = contentItems.find((item) => item.kind !== "photography" && !used.has(contentKey(item)));
+  if (reflection) used.add(contentKey(reflection));
+  const fieldNote = contentItems.find((item) => item.kind === "poem" && !used.has(contentKey(item)));
+  if (fieldNote) used.add(contentKey(fieldNote));
+  return { poem, essay, photo, activeLog, reflection, fieldNote, excludedKeys: Array.from(used) };
+})();
 
 function Header({ section, dark, setDark }: { section: string; dark: boolean; setDark: (value: boolean) => void }) {
   const [scrolled, setScrolled] = useState(false);
@@ -68,11 +94,7 @@ function HomePhoto({ item }: { item: ContentItem }) {
 }
 
 function Home() {
-  const poem = latest("poem");
-  const essay = latest("essay");
-  const photo = latest("photography");
-  const research = latest("research");
-  const movement = latest("movement");
+  const { poem, essay, photo, activeLog, reflection, fieldNote } = homeSelection;
   const now = new Date();
   const day = new Intl.DateTimeFormat("en-US", { month: "short", day: "2-digit" }).format(now).toUpperCase();
   const counts = useMemo(() => {
@@ -105,16 +127,15 @@ function Home() {
 
       {photo && <HomePhoto item={photo} />}
 
-      <article className="status-card reveal delay-2">
+      {reflection && <article className="status-card reveal delay-2">
         <div className="pulse" />
-        <p className="eyebrow">GARDEN STATUS · 花园近况</p>
-        <h3>所有页面都由你的真实内容生长，<br />不再展示示例作品。</h3>
+        <p className="eyebrow">FROM THE LIBRARY · 花园手记</p>
+        <h3>“{firstContentLine(reflection)}”</h3>
         <div className="status-meta">
-          <span>{counts.get("poem") ?? 0} 首诗</span>
-          <span>{counts.get("essay") ?? 0} 篇随笔</span>
-          <span>{counts.get("photography") ?? 0} 张影像</span>
+          <span>{dateLabel(reflection.date)}</span>
+          <Link href={contentHref(reflection)}>{reflection.title} ↗</Link>
         </div>
-      </article>
+      </article>}
 
       {essay && <article className="essay-card reveal">
         <div className="card-kicker"><span>02</span>最近随笔 · NOTES</div>
@@ -136,12 +157,12 @@ function Home() {
         <Link className="text-link" href="/topics/">沿专题小径继续</Link>
       </article>
 
-      {(research || movement) && <article className="research-card reveal delay-2">
-        <div className="card-kicker"><span>03</span>{research ? "最近研究" : "最近训练"}</div>
-        <div className="research-index">{research?.status || movement?.distance || "NEW"}</div>
-        <h2>{(research || movement)?.title}</h2>
-        <p>{(research || movement)?.question || (research || movement)?.excerpt}</p>
-        <Link className="text-link" href={contentHref((research || movement)!)}>打开记录</Link>
+      {activeLog && <article className="research-card reveal delay-2">
+        <div className="card-kicker"><span>03</span>{activeLog.kind === "research" ? "最近研究" : "最近训练"}</div>
+        <div className="research-index">{activeLog.status || activeLog.distance || "NEW"}</div>
+        <h2>{activeLog.title}</h2>
+        <p>{activeLog.question || activeLog.excerpt}</p>
+        <Link className="text-link" href={contentHref(activeLog)}>打开记录</Link>
       </article>}
 
       <article className="book-card topic-home-card reveal">
@@ -157,9 +178,9 @@ function Home() {
         </div>
       </article>
 
-      {poem && <article className="field-note reveal delay-1">
-        <span>{dateLabel(poem.date)} / {poem.title}</span>
-        <p>{poem.body.split("\n").filter(Boolean).slice(-2).map((line) => <span key={line}>{line}<br /></span>)}</p>
+      {fieldNote && <article className="field-note reveal delay-1">
+        <span>{dateLabel(fieldNote.date)} / {fieldNote.title}</span>
+        <p>{fieldNote.body.split("\n").filter(Boolean).slice(-2).map((line) => <span key={line}>{line}<br /></span>)}</p>
         <i>未迟</i>
       </article>}
     </section>
@@ -192,7 +213,7 @@ export function Garden({ section: raw, slug = "" }: { section: string; slug?: st
   return <div className="site-wrap">
     <Header section={section} dark={dark} setDark={setDark} />
     <main className={`page page-${section}`}>
-      {section === "home" && <><Home /><PublishedShelf section="home" /></>}
+      {section === "home" && <><Home /><PublishedShelf section="home" exclude={homeSelection.excludedKeys} /></>}
       {isContentSection && (slug
         ? <ContentDetail section={section} slug={slug} />
         : <SectionLanding section={section} />)}
@@ -202,7 +223,11 @@ export function Garden({ section: raw, slug = "" }: { section: string; slug?: st
     <footer className="site-footer">
       <div className="brand"><span>未迟</span><i>Wei Chi</i></div>
       <p>愿我们仍有耐心，<br />听见缓慢事物生长的声音。</p>
-      <div><span>PAPER GARDEN</span><span>© {new Date().getFullYear()} / STILL GROWING</span></div>
+      <div>
+        <span>PAPER GARDEN</span>
+        <span><a href="/rss.xml">RSS</a> · <a href="/sitemap.xml">站点地图</a></span>
+        <span>© {new Date().getFullYear()} / STILL GROWING</span>
+      </div>
     </footer>
   </div>;
 }
