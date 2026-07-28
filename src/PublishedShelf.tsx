@@ -29,7 +29,7 @@ const kindLabels: Record<ContentKind, string> = {
 };
 
 const headings: Record<string, { kicker: string; title: string }> = {
-  home: { kicker: "NEW GROWTH", title: "新近长出的内容" },
+  home: { kicker: "MORE FROM THE GARDEN", title: "精选以外，最近长出的内容" },
   poems: { kicker: "POETRY", title: "写下来的诗" },
   essays: { kicker: "FIELD NOTES", title: "随笔与行旅" },
   photography: { kicker: "PHOTOGRAPHY", title: "收进花园的影像" },
@@ -39,6 +39,10 @@ const headings: Record<string, { kicker: string; title: string }> = {
 
 export function contentHref(item: ContentItem) {
   return `/${folders[item.kind]}/${item.slug}/`;
+}
+
+export function contentKey(item: ContentItem) {
+  return `${item.kind}:${item.slug}`;
 }
 
 export const topicGroups = Array.from(
@@ -65,10 +69,11 @@ function itemMeta(item: ContentItem) {
     .join(" · ");
 }
 
-function homeItems() {
+function homeItems(excludedKeys: Set<string>) {
   const selected: ContentItem[] = [];
   const seenPhotoTopics = new Set<string>();
   for (const item of contentItems) {
+    if (excludedKeys.has(contentKey(item))) continue;
     if (item.kind === "photography" && item.topicSlug) {
       if (seenPhotoTopics.has(item.topicSlug)) continue;
       seenPhotoTopics.add(item.topicSlug);
@@ -125,14 +130,15 @@ function PhotoLightbox({ item, close }: { item: ContentItem; close: () => void }
   </div>;
 }
 
-export function PublishedShelf({ section }: { section: string }) {
+export function PublishedShelf({ section, exclude = [] }: { section: string; exclude?: string[] }) {
   const [query, setQuery] = useState("");
   const [lightbox, setLightbox] = useState<ContentItem | null>(null);
+  const excludedKeys = useMemo(() => new Set(exclude), [exclude]);
   const baseItems = useMemo(() => {
-    if (section === "home") return homeItems();
+    if (section === "home") return homeItems(excludedKeys);
     const wanted = sectionKinds[section] ?? [];
     return contentItems.filter((item) => wanted.includes(item.kind));
-  }, [section]);
+  }, [excludedKeys, section]);
   const normalizedQuery = query.trim().toLocaleLowerCase("zh-CN");
   const items = normalizedQuery
     ? baseItems.filter((item) => [item.title, item.excerpt, item.body, item.topic, ...item.tags].join(" ").toLocaleLowerCase("zh-CN").includes(normalizedQuery))
