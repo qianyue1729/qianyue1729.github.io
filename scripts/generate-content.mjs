@@ -4,6 +4,7 @@ import { parse as parseYaml } from "yaml";
 
 const root = resolve("content");
 const output = resolve("src/generated-content.ts");
+const manifestOutput = resolve(".content-manifest.json");
 const kinds = ["poem", "essay", "photography", "movement", "research"];
 const folders = {
   poem: "poems",
@@ -78,6 +79,8 @@ for (const kind of kinds) {
       status: text(data.status),
       progress: data.progress === undefined || data.progress === null || data.progress === "" ? null : Number(data.progress),
       question: text(data.question),
+      topic: text(data.topic),
+      topicSlug: text(data.topicSlug),
     };
     validate(item, file);
     items.push(item);
@@ -86,7 +89,8 @@ for (const kind of kinds) {
 
 items.sort((a, b) => Number(b.featured) - Number(a.featured) || b.date.localeCompare(a.date) || a.title.localeCompare(b.title, "zh-CN"));
 
-const source = `// 此文件由 scripts/generate-content.mjs 自动生成，请勿手工编辑。\n\nexport type ContentKind = "poem" | "essay" | "photography" | "movement" | "research";\n\nexport type ContentItem = {\n  kind: ContentKind;\n  title: string;\n  slug: string;\n  date: string;\n  body: string;\n  excerpt: string;\n  featured: boolean;\n  tags: string[];\n  image: string;\n  alt: string;\n  location: string;\n  time: string;\n  category: string;\n  readTime: string;\n  distance: string;\n  pace: string;\n  heartRate: string;\n  status: string;\n  progress: number | null;\n  question: string;\n};\n\nexport const contentItems: ContentItem[] = ${JSON.stringify(items, null, 2)};\n`;
+const source = `// 此文件由 scripts/generate-content.mjs 自动生成，请勿手工编辑。\n\nexport type ContentKind = "poem" | "essay" | "photography" | "movement" | "research";\n\nexport type ContentItem = {\n  kind: ContentKind;\n  title: string;\n  slug: string;\n  date: string;\n  body: string;\n  excerpt: string;\n  featured: boolean;\n  tags: string[];\n  image: string;\n  alt: string;\n  location: string;\n  time: string;\n  category: string;\n  readTime: string;\n  distance: string;\n  pace: string;\n  heartRate: string;\n  status: string;\n  progress: number | null;\n  question: string;\n  topic: string;\n  topicSlug: string;\n};\n\nexport const contentItems: ContentItem[] = ${JSON.stringify(items, null, 2)};\n`;
 
 await writeFile(output, source, "utf8");
+await writeFile(manifestOutput, JSON.stringify(items, null, 2), "utf8");
 console.log(`Generated ${items.length} published content item(s).`);

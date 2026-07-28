@@ -8,6 +8,8 @@ alt: "城市天际线与粉橙色晚霞"
 excerpt: "长桥落日烧沧海。"
 featured: false
 draft: false
+topic: "鹭岛"
+topicSlug: "ludao"
 tags:
   - 鹭岛行
   - 厦门

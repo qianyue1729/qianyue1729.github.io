@@ -8,6 +8,8 @@ alt: "暮色中亮起灯火的长桥"
 excerpt: "万点灯明照客颜。"
 featured: false
 draft: false
+topic: "鹭岛"
+topicSlug: "ludao"
 tags:
   - 鹭岛行
   - 厦门

@@ -8,6 +8,8 @@ alt: "夜色中的海边舞台与棕榈树"
 excerpt: "海风、棕榈与紫色灯光。"
 featured: false
 draft: false
+topic: "鹭岛"
+topicSlug: "ludao"
 tags:
   - 鹭岛行
   - 厦门

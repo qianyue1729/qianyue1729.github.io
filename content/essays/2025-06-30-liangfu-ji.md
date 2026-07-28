@@ -6,6 +6,8 @@ readTime: "20 min"
 excerpt: "从新泰梁父山出发，循着孔子、诸葛亮、李白与士人千年的足音，回望功名、仁道与觉悟的三重门。"
 featured: false
 draft: false
+topic: "梁父"
+topicSlug: "liangfu"
 tags:
   - 梁父山
   - 历史

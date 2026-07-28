@@ -3,6 +3,8 @@ title: "梁父吟"
 date: "2026-07-22"
 featured: false
 draft: false
+topic: "梁父"
+topicSlug: "liangfu"
 tags:
   - 古风
   - 新作
