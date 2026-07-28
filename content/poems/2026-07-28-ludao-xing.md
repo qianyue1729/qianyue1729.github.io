@@ -3,6 +3,8 @@ title: "鹭岛行"
 date: "2026-07-28"
 featured: false
 draft: false
+topic: "鹭岛"
+topicSlug: "ludao"
 tags:
   - 鹭岛
   - 行旅

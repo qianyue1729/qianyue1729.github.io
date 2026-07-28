@@ -3,3 +3,4 @@ dist/
 .vite/
 *.log
 src/generated-content.ts
+.content-manifest.json
