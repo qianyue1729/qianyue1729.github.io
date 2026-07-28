@@ -210,9 +210,11 @@ export function ContentDetail({ section, slug }: { section: string; slug: string
       {item.excerpt && item.kind !== "poem" && <p className="content-deck">{item.excerpt}</p>}
       {item.topic && <a className="topic-chip" href={`/topics/${item.topicSlug}/`}>专题小径 · {item.topic}</a>}
     </header>
-    {item.kind === "photography" && <figure className="content-hero-photo">
+    {item.image && <figure className="content-hero-photo">
       <img src={item.image} alt={item.alt || item.title} />
-      <figcaption>{[item.location, item.time].filter(Boolean).join(" · ")}</figcaption>
+      <figcaption>{item.kind === "photography"
+        ? [item.location, item.time].filter(Boolean).join(" · ")
+        : item.alt || item.title}</figcaption>
     </figure>}
     {item.kind === "poem"
       ? <div className="content-poem">{item.body.split("\n").map((line, index) => <p key={index}>{line || "\u00a0"}</p>)}</div>
