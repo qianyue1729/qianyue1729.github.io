@@ -4,6 +4,8 @@ date: "2025-06-30"
 category: "历史 · 行旅"
 readTime: "20 min"
 excerpt: "从新泰梁父山出发，循着孔子、诸葛亮、李白与士人千年的足音，回望功名、仁道与觉悟的三重门。"
+image: "/photos/2025-01-24-liangfu-overlook.jpg"
+alt: "从梁父山岩石间俯瞰冬日原野，远处笼罩在灰白雾霭中"
 featured: false
 draft: false
 topic: "梁父"
