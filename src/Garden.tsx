@@ -3,6 +3,7 @@
 import { type AnchorHTMLAttributes, useEffect, useMemo, useState } from "react";
 import { contentItems, type ContentItem, type ContentKind } from "./generated-content";
 import { ContentDetail, PublishedShelf, TopicDetail, TopicIndex, contentHref, contentKey, dateLabel, topicGroups } from "./PublishedShelf";
+import { PaperSlipsDrawer } from "./ReaderInteractions";
 
 function Link({ href, ...props }: AnchorHTMLAttributes<HTMLAnchorElement>) {
   return <a href={href} {...props} />;
@@ -59,7 +60,19 @@ const homeSelection = (() => {
   return { poem, essay, photo, activeLog, reflection, fieldNote, excludedKeys: Array.from(used) };
 })();
 
-function Header({ section, dark, setDark }: { section: string; dark: boolean; setDark: (value: boolean) => void }) {
+function Header({
+  section,
+  dark,
+  setDark,
+  slipCount,
+  openSlips,
+}: {
+  section: string;
+  dark: boolean;
+  setDark: (value: boolean) => void;
+  slipCount: number;
+  openSlips: () => void;
+}) {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     const update = () => setScrolled(scrollY > 24);
@@ -72,9 +85,14 @@ function Header({ section, dark, setDark }: { section: string; dark: boolean; se
     <nav aria-label="主导航">{nav.map(([key, href, label]) =>
       <Link key={key} className={section === key ? "active" : ""} href={href}>{label}</Link>,
     )}</nav>
-    <button className="theme-toggle" onClick={() => setDark(!dark)} aria-label="切换明暗模式">
-      <span>{dark ? "日" : "月"}</span><i>{dark ? "LIGHT" : "DARK"}</i>
-    </button>
+    <div className="header-actions">
+      <button className="paper-slips-trigger" type="button" onClick={openSlips} aria-label={`打开我的纸签，共 ${slipCount} 页`}>
+        <span>笺</span><i>纸签{slipCount > 0 ? ` ${slipCount}` : ""}</i>
+      </button>
+      <button className="theme-toggle" onClick={() => setDark(!dark)} aria-label="切换明暗模式">
+        <span>{dark ? "日" : "月"}</span><i>{dark ? "LIGHT" : "DARK"}</i>
+      </button>
+    </div>
   </header>;
 }
 
@@ -194,6 +212,17 @@ function SectionLanding({ section }: { section: Exclude<Section, "home" | "topic
 export function Garden({ section: raw, slug = "" }: { section: string; slug?: string }) {
   const section = (raw || "home") as Section;
   const [dark, setDark] = useState(false);
+  const [slipsOpen, setSlipsOpen] = useState(false);
+  const [savedKeys, setSavedKeys] = useState<string[]>(() => {
+    try {
+      const stored = JSON.parse(localStorage.getItem("garden-paper-slips-v1") || "[]");
+      if (!Array.isArray(stored)) return [];
+      const validKeys = new Set(contentItems.map(contentKey));
+      return Array.from(new Set(stored.filter((key): key is string => typeof key === "string" && validKeys.has(key)))).slice(0, 100);
+    } catch {
+      return [];
+    }
+  });
   useEffect(() => {
     const storedTheme = localStorage.getItem("garden-theme");
     setDark(storedTheme === "dark" || (!storedTheme && matchMedia("(prefers-color-scheme: dark)").matches));
@@ -209,16 +238,47 @@ export function Garden({ section: raw, slug = "" }: { section: string; slug?: st
     location.href = contentHref(item);
   };
 
+  const toggleSlip = (item: ContentItem) => {
+    const key = contentKey(item);
+    setSavedKeys((current) => {
+      const next = current.includes(key)
+        ? current.filter((entry) => entry !== key)
+        : [key, ...current].slice(0, 100);
+      try {
+        localStorage.setItem("garden-paper-slips-v1", JSON.stringify(next));
+      } catch {
+        // Paper slips stay usable for this visit when device storage is unavailable.
+      }
+      return next;
+    });
+  };
+
+  const removeSlip = (key: string) => setSavedKeys((current) => {
+    const next = current.filter((entry) => entry !== key);
+    try {
+      localStorage.setItem("garden-paper-slips-v1", JSON.stringify(next));
+    } catch {
+      // Paper slips stay usable for this visit when device storage is unavailable.
+    }
+    return next;
+  });
+
   const isContentSection = section !== "home" && section !== "topics";
   return <div className="site-wrap">
-    <Header section={section} dark={dark} setDark={setDark} />
+    <Header section={section} dark={dark} setDark={setDark} slipCount={savedKeys.length} openSlips={() => setSlipsOpen(true)} />
     <main className={`page page-${section}`}>
       {section === "home" && <><Home /><PublishedShelf section="home" exclude={homeSelection.excludedKeys} /></>}
       {isContentSection && (slug
-        ? <ContentDetail section={section} slug={slug} />
+        ? <ContentDetail
+            section={section}
+            slug={slug}
+            savedKeys={savedKeys}
+            onToggleSave={toggleSlip}
+          />
         : <SectionLanding section={section} />)}
       {section === "topics" && (slug ? <TopicDetail slug={slug} /> : <TopicIndex />)}
     </main>
+    <PaperSlipsDrawer open={slipsOpen} savedKeys={savedKeys} onClose={() => setSlipsOpen(false)} onRemove={removeSlip} />
     <button className="roam" onClick={roam}><span>↝</span><i>随机拾页</i></button>
     <footer className="site-footer">
       <div className="brand"><span>未迟</span><i>Wei Chi</i></div>

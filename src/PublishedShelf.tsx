@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Markdown from "react-markdown";
 import { contentItems, type ContentItem, type ContentKind } from "./generated-content";
+import { ReaderInteractions } from "./ReaderInteractions";
 
 const sectionKinds: Record<string, ContentKind[]> = {
   poems: ["poem"],
@@ -193,7 +194,17 @@ export function PublishedShelf({ section, exclude = [] }: { section: string; exc
   </section>;
 }
 
-export function ContentDetail({ section, slug }: { section: string; slug: string }) {
+export function ContentDetail({
+  section,
+  slug,
+  savedKeys,
+  onToggleSave,
+}: {
+  section: string;
+  slug: string;
+  savedKeys: string[];
+  onToggleSave: (item: ContentItem) => void;
+}) {
   const kinds = sectionKinds[section] ?? [];
   const item = contentItems.find((entry) => kinds.includes(entry.kind) && entry.slug === slug);
   if (!item) return <section className="content-not-found">
@@ -225,6 +236,7 @@ export function ContentDetail({ section, slug }: { section: string; slug: string
     {item.kind === "poem"
       ? <div className="content-poem">{item.body.split("\n").map((line, index) => <p key={index}>{line || "\u00a0"}</p>)}</div>
       : item.body && <div className="content-prose"><Markdown>{item.body}</Markdown></div>}
+    <ReaderInteractions item={item} saved={savedKeys.includes(contentKey(item))} onToggleSave={onToggleSave} />
     {item.tags.length > 0 && <footer className="published-tags">{item.tags.map((tag) => <span key={tag}>{tag}</span>)}</footer>}
     {related.length > 0 && <aside className="related-path">
       <p className="eyebrow">CONTINUE THE PATH</p>
