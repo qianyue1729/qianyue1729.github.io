@@ -201,3 +201,53 @@
   .interaction-message { min-height: 42px; }
   .paper-slips-drawer { padding: 34px 26px 24px; }
 }
+
+/* Keep the mobile canvas and bottom navigation stable while the browser chrome collapses. */
+@media (max-width: 768px) {
+  .site-header.scrolled {
+    background: color-mix(in srgb, var(--paper) 98%, transparent);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .site-header nav {
+    max-width: none;
+  }
+
+  .canvas {
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .canvas > * {
+    grid-column: 1 / -1 !important;
+    min-width: 0;
+    width: 100%;
+  }
+
+  .hero-main {
+    margin-top: 118px;
+  }
+
+  .hero-season {
+    top: 82px;
+    margin: 0;
+  }
+
+  .hero-season span {
+    font-size: 10px;
+    letter-spacing: .16em;
+    writing-mode: horizontal-tb;
+  }
+
+  .hero-season strong {
+    margin-top: 7px;
+    font-size: 18px;
+  }
+
+  .hero-season small {
+    max-width: 140px;
+    margin-top: 4px;
+    line-height: 1.45;
+    text-align: right;
+  }
+}
